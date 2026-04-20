@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafio Mentoria em 7 Dias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #5A2C16;
+    --bg2: #4a2412;
+    --bg3: #3d1e0e;
+    --gold: #D4BF9E;
+    --gold2: #B8A07A;
+    --green: #3DBE6E;
+    --green-dark: #2EA05A;
+    --white: #F5F2ED;
+    --muted: #d4b89a;
+    --border: rgba(212,191,158,0.2);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  h1,h2,h3,h4 { font-family: 'Inter', sans-serif; font-weight: 900; line-height: 1.15; }
+  .btn-green {
+    display: inline-block;
+    background: linear-gradient(135deg, #122218, #63F7A3);
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 18px 44px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity .2s, transform .15s, box-shadow .2s;
+    box-shadow: 0 4px 32px rgba(99,247,163,.3);
+  }
+  .btn-green:hover {
+    opacity: .88;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 40px rgba(99,247,163,.45);
+  }
+  .btn-green.lg { font-size: 1.15rem; padding: 22px 56px; }
+  .section { padding: 100px 24px; }
+  .container { max-width: 860px; margin: 0 auto; }
+  .container-wide { max-width: 1100px; margin: 0 auto; }
+  .gold { color: var(--gold); }
+  .green-text { color: var(--green); }
+  .center { text-align: center; }
+  .tag {
+    display: inline-block;
+    background: rgba(212,191,158,.12);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    font-family: 'Montserrat', sans-serif;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 999px;
+    margin-bottom: 24px;
+  }
+  /* Scroll animations */
+  .reveal {
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-left {
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+  }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-right {
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+  }
+  .reveal-right.visible { opacity: 1; transform: translateX(0); }
+  .reveal-scale {
+    opacity: 0;
+    transform: scale(.93);
+    transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1);
+  }
+  .reveal-scale.visible { opacity: 1; transform: scale(1); }
+  /* stagger children */
+  .stagger > * { opacity: 0; transform: translateY(28px); transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1); }
+  .stagger.visible > *:nth-child(1) { opacity:1; transform:none; transition-delay:.05s }
+  .stagger.visible > *:nth-child(2) { opacity:1; transform:none; transition-delay:.15s }
+  .stagger.visible > *:nth-child(3) { opacity:1; transform:none; transition-delay:.25s }
+  .stagger.visible > *:nth-child(4) { opacity:1; transform:none; transition-delay:.35s }
+  .stagger.visible > *:nth-child(5) { opacity:1; transform:none; transition-delay:.45s }
+  .stagger.visible > *:nth-child(6) { opacity:1; transform:none; transition-delay:.55s }
+  /* Hero entrance */
+  @keyframes heroFadeUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero-logo  { animation: heroFadeUp .9s cubic-bezier(.22,1,.36,1) .1s both; }
+  .hero-badges{ animation: heroFadeUp .9s cubic-bezier(.22,1,.36,1) .3s both; }
+  .hero-h1    { animation: heroFadeUp .9s cubic-bezier(.22,1,.36,1) .5s both; }
+  .hero-sub   { animation: heroFadeUp .9s cubic-bezier(.22,1,.36,1) .65s both; }
+  .hero-cta   { animation: heroFadeUp .9s cubic-bezier(.22,1,.36,1) .8s both; }
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--gold2); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ─── Scroll reveal hook ─── */
+function useReveal(cls = 'reveal') {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.classList.add(cls);
+    const obs = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { el.classList.add('visible'); obs.disconnect(); }
+    }, { threshold: 0.12 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [cls]);
+  return ref;
+}
+
+const CTA_LINK = "https://pay.hotmart.com/U97817185C";
+
+/* ─── TWEAKS ─── */
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "bgColor": "#5A2C16",
+  "goldColor": "#D4BF9E",
+  "greenColor": "#3DBE6E",
+  "headingFont": "Montserrat",
+  "showUrgencyBar": true,
+  "priceHighlight": true
+}/*EDITMODE-END*/;
+
+/* ─── Urgency Bar ─── */
+function UrgencyBar({ show }) {
+  const [time, setTime] = useState({ h: 23, m: 47, s: 11 });
+  useEffect(() => {
+    const t = setInterval(() => {
+      setTime(prev => {
+        let { h, m, s } = prev;
+        s--; if (s < 0) { s = 59; m--; } if (m < 0) { m = 59; h--; } if (h < 0) { h = 23; m = 59; s = 59; }
+        return { h, m, s };
+      });
+    }, 1000);
+    return () => clearInterval(t);
+  }, []);
+  if (!show) return null;
+  const pad = n => String(n).padStart(2, '0');
+  return (
+    <div style={{ background: 'var(--green)', color: '#fff', textAlign: 'center', padding: '10px 24px', fontFamily: 'Inter', fontWeight: 700, fontSize: '.85rem', letterSpacing: '.05em', position: 'sticky', top: 0, zIndex: 100 }}>
+      ⚡ VAGAS LIMITADAS — DESAFIO COMEÇA EM: {pad(time.h)}:{pad(time.m)}:{pad(time.s)} &nbsp;|&nbsp;
+      <a href={CTA_LINK} style={{ color: '#fff', textDecoration: 'underline' }}>GARANTIR MINHA VAGA →</a>
+    </div>
+  );
+}
+
+/* ─── Hero ─── */
+function Hero() {
+  return (
+    <section style={{ background: 'var(--bg)', padding: '80px 24px 100px', textAlign: 'center', borderBottom: '1px solid var(--border)' }}>
+      <div className="container">
+        <img src="uploads/Group 1707478395.png" alt="Desafio Mentoria em 7 Dias" className="hero-logo" style={{ width: '100%', maxWidth: 220, margin: '0 auto 28px', display: 'block', opacity: .9 }} />
+        <div className="hero-badges" style={{ display: 'flex', justifyContent: 'center', gap: 24, flexWrap: 'wrap', marginBottom: 32 }}>
+          {['29/04 a 05/05', 'Online & Ao Vivo', '08h de Conteúdo'].map(item => (
+            <span key={item} style={{ background: 'rgba(212,191,158,.1)', border: '1px solid var(--border)', color: 'var(--gold)', fontFamily: 'Inter', fontSize: '.78rem', fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', padding: '6px 16px', borderRadius: 999 }}>{item}</span>
+          ))}
+        </div>
+        <div className="hero-h1" style={{ marginBottom: 28 }}>
+          <p style={{ fontFamily: 'Inter', fontSize: 'clamp(.85rem, 1.5vw, 1rem)', fontWeight: 700, letterSpacing: '.18em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: 14, opacity: .85 }}>O desafio que te tira do plano e te coloca na venda</p>
+          <h1 style={{ fontFamily: 'Inter', fontSize: 'clamp(2.4rem, 6vw, 4.4rem)', fontWeight: 900, lineHeight: 1.05, color: 'var(--white)', textWrap: 'balance' }}>
+            Em <span style={{ color: 'var(--gold)' }}>7 dias</span>, sua mentoria<br />high ticket sai do papel<br />e você começa a <span style={{ color: 'var(--green)', position: 'relative', display: 'inline-block' }}>vender.</span>
+          </h1>
+        </div>
+        <p className="hero-sub" style={{ fontSize: 'clamp(1rem, 2vw, 1.15rem)', color: 'var(--muted)', maxWidth: 580, margin: '0 auto 48px', lineHeight: 1.7 }}>
+          Um desafio prático e ao vivo para você estruturar, criar e lançar sua mentoria high ticket — mesmo que nunca tenha vendido nada antes.
+        </p>
+        <a href={CTA_LINK} className="btn-green lg">QUERO MINHA VAGA AGORA</a>
+        <p style={{ marginTop: 16, color: 'var(--muted)', fontSize: '.85rem' }}>12x de R$9,45 ou R$97 à vista · Garantia de 7 dias</p>
+      </div>
+    </section>
+  );
+}
+
+/* ─── Social Proof Strip ─── */
+function ProofStrip() {
+  const numbers = [
+    { val: '+500', label: 'mentorias criadas' },
+    { val: '7 dias', label: 'do zero ao pronto' },
+    { val: 'High Ticket', label: 'do jeito certo' },
+    { val: '100%', label: 'online e ao vivo' },
+  ];
+  return (
+    <section style={{ background: 'var(--bg2)', padding: '48px 24px', borderBottom: '1px solid var(--border)' }}>
+      <div className="container-wide stagger" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 40, textAlign: 'center' }}>
+        {numbers.map(n => (
+          <div key={n.label}>
+            <div style={{ fontFamily: 'Inter', fontWeight: 900, fontSize: '2rem', color: 'var(--gold)', lineHeight: 1 }}>{n.val}</div>
+            <div style={{ color: 'var(--muted)', fontSize: '.85rem', marginTop: 6, textTransform: 'uppercase', letterSpacing: '.08em', fontFamily: 'Inter', fontWeight: 600 }}>{n.label}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ─── Pain ─── */
+function Pain() {
+  const pains = [
+    "Você sente que sabe muito, mas ainda não cobra o que merece.",
+    "Tem mil ideias de mentoria e não executa nenhuma.",
+    "Fica travado achando que precisa estar \"mais preparado\".",
+    "Vê pessoas menos capacitadas vendendo a R$5 mil enquanto você hesita.",
+    "Gasta tempo e dinheiro em cursos, mas zero vendas no final do mês.",
+  ];
+  return (
+    <section className="section" style={{ background: 'var(--bg)' }}>
+      <div className="container">
+        <div style={{ textAlign: 'center', marginBottom: 60 }}>
+          <div className="tag">Isso é com você?</div>
+          <h2 style={{ fontFamily: 'Inter', fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', fontWeight: 900 }}>
+            Chega de se preparar para <span style={{ color: 'var(--gold)' }}>nunca começar.</span>
+          </h2>
+        </div>
+        <div className="stagger" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {pains.map((p, i) => (
+            <div key={i} style={{ display: 'flex', gap: 16, alignItems: 'flex-start', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 16, padding: '20px 24px' }}>
+              <span style={{ color: 'var(--gold)', fontFamily: 'Inter', fontWeight: 900, fontSize: '1.1rem', flexShrink: 0, marginTop: 2 }}>✕</span>
+              <p style={{ color: 'var(--white)', fontSize: '1.05rem', lineHeight: 1.6 }}>{p}</p>
+            </div>
+          ))}
+        </div>
+        <div style={{ marginTop: 48, background: 'linear-gradient(135deg, rgba(212,191,158,.08), rgba(61,190,110,.08))', border: '1px solid var(--border)', borderRadius: 20, padding: '32px 40px', textAlign: 'center' }}>
+          <h3 style={{ fontFamily: 'Inter', fontSize: 'clamp(1.4rem, 3vw, 2rem)', fontWeight: 900, marginBottom: 12 }}>
+            O problema não é falta de talento.<br />
+            <span style={{ color: 'var(--gold)' }}>É falta de estrutura, método e prazo.</span>
+          </h3>
+          <p style={{ color: 'var(--muted)', fontSize: '1rem' }}>E é exatamente isso que o Desafio resolve — em 7 dias.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── Solution / Logo Block ─── */
+function Solution() {
+  return (
+    <section className="section" style={{ background: 'var(--bg2)', textAlign: 'center' }}>
+      <div className="container">
+        <div className="tag">A solução</div>
+        <img src="uploads/Group 1707478395.png" alt="Desafio Mentoria em 7 Dias" style={{ width: '100%', maxWidth: 380, margin: '0 auto 32px', display: 'block' }} />
+        <h2 style={{ fontFamily: 'Inter', fontSize: 'clamp(1.6rem, 3.5vw, 2.4rem)', fontWeight: 900, marginBottom: 20 }}>
+          Um desafio de <span style={{ color: 'var(--gold)' }}>implementação real</span>,<br />feito pra você sair do zero ao pronto.
+        </h2>
+        <p style={{ color: 'var(--muted)', fontSize: '1.05rem', maxWidth: 600, margin: '0 auto 40px', lineHeight: 1.8 }}>
+          Nada de mais um cursinho pra assistir na fila de espera. Durante 7 dias ao vivo, você vai criar, estruturar e posicionar sua mentoria high ticket — com acompanhamento, tarefas e uma comunidade puxando junto.
+        </p>
+        <a href={CTA_LINK} className="btn-green">ENTRAR NO DESAFIO</a>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap', marginTop: 24 }}>
+          {['29/04 a 05/05', 'Online · Ao Vivo', '08h de Conteúdo'].map(b => (
+            <span key={b} style={{ color: 'var(--muted)', fontSize: '.82rem', fontFamily: 'Inter', fontWeight: 600, letterSpacing: '.06em' }}>• {b}</span>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── How it works ─── */
+function HowItWorks() {
+  const steps = [
+    {
+      n: '01',
+      title: 'Prepare o Terreno',
+      desc: 'Assim que você confirmar sua vaga, terá acesso imediato à área de membros exclusiva na Hotmart. Lá estão os conteúdos de aquecimento: como funciona o mercado high ticket, como escolher o tema da sua mentoria e tudo que você precisa ter em mente antes do desafio começar.'
+    },
+    {
+      n: '02',
+      title: 'Execute o Desafio (7 dias)',
+      desc: 'Todos os dias, uma aula curta ao vivo — 30 a 60 minutos — com a tarefa do dia. Você aplica, tira dúvidas com os mentores, conversa com os colegas e repete no dia seguinte. Simples, direto e sem enrolação.'
+    },
+    {
+      n: '03',
+      title: 'Lance e Venda',
+      desc: 'No sétimo dia, participamos juntos da Imersão Plano 30K — 4 horas de estratégia pura para você se posicionar, atrair e converter clientes de alto ticket. Ao final, sua mentoria está pronta. É só vender.'
+    },
+  ];
+  return (
+    <section className="section" style={{ background: 'var(--bg)' }}>
+      <div className="container">
+        <div style={{ textAlign: 'center', marginBottom: 64 }}>
+          <div className="tag">Como funciona</div>
+          <h2 style={{ fontFamily: 'Inter', fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', fontWeight: 900 }}>
+            3 passos. <span style={{ color: 'var(--gold)' }}>7 dias.</span> Mentoria no ar.
+          </h2>
+        </div>
+        <div className="stagger" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          {steps.map((s, i) => (
+            <div key={i} style={{ display: 'flex', gap: 28, alignItems: 'flex-start', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 20, padding: '32px' }}>
+              <div style={{ fontFamily: 'Inter', fontWeight: 900, fontSize: '3.5rem', color: 'var(--gold)', lineHeight: 1, opacity: .4, flexShrink: 0, minWidth: 72 }}>{s.n}</div>
+              <div>
+                <h3 style={{ fontFamily: 'Inter', fontWeight: 800, fontSize: '1.25rem', marginBottom: 10, color: 'var(--white)' }}>{s.title}</h3>
+                <p style={{ color: 'var(--muted)', lineHeight: 1.8, fontSize: '1rem' }}>{s.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── What you get ─── */
+function WhatYouGet() {
+  const outcomes = [
+    { icon: '🎯', title: 'Clareza total', desc: 'Você vai saber exatamente o tema, formato e valor da sua mentoria — sem mais "não sei por onde começar".' },
+    { icon: '💰', title: 'Precificação sem vergonha', desc: 'Vai aprender a cobrar o que você vale sem sentir que está pedindo demais.' },
+    { icon: '📋', title: 'Estrutura completa', desc: 'Sua mentoria vai ter começo, meio e fim — uma entrega que faz sentido pra você e pro cliente.' },
+    { icon: '📣', title: 'Estratégia de venda', desc: 'Com o Plano 30K, você vai ter o mapa pra se posicionar e atrair clientes de alto ticket na internet.' },
+    { icon: '⚡', title: 'Ação imediata', desc: 'Você não vai apenas "aprender" — vai implementar. Cada dia, uma tarefa. Em 7 dias, está feito.' },
+    { icon: '🤝', title: 'Comunidade + mentoria ao vivo', desc: 'Não vai estar sozinho. Terá colegas, mentores ao vivo e suporte real durante todo o processo.' },
+  ];
+  return (
+    <section className="section" style={{ background: 'var(--bg2)' }}>
+      <div className="container">
+        <div style={{ textAlign: 'center', marginBottom: 60 }}>
+          <div className="tag">O que você conquista</div>
+          <h2 style={{ fontFamily: 'Inter', fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', fontWeight: 900 }}>
+            Seguindo o desafio, <span style={{ color: 'var(--gold)' }}>você vai:</span>
+          </h2>
+        </div>
+        <div className="stagger" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20 }}>
+          {outcomes.map((o, i) => (
+            <div key={i} style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 20, padding: '28px 24px' }}>
+              <div style={{ fontSize: '2rem', marginBottom: 12 }}>{o.icon}</div>
+              <h4 style={{ fontFamily: 'Inter', fontWeight: 800, fontSize: '1.05rem', marginBottom: 8, color: 'var(--white)' }}>{o.title}</h4>
+              <p style={{ color: 'var(--muted)', fontSize: '.95rem', lineHeight: 1.7 }}>{o.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── Included ─── */
+function Included() {
+  const items = [
+    {
+      badge: 'Acesso imediato',
+      title: 'Área de Membros Exclusiva',
+      desc: 'Antes do desafio começar, você já tem acesso à plataforma Hotmart com conteúdos de aquecimento. Entenda o mercado high ticket, defina o tema da sua mentoria e chegue pronto pro dia 1.',
+      highlight: false,
+    },
+    {
+      badge: '7 dias ao vivo',
+      title: 'Desafio de Implementação',
+      desc: 'Uma aula ao vivo por dia (30–60 min), tarefa entregue no WhatsApp, acesso ao replay na plataforma e ferramentas práticas pra você implementar com velocidade e sem dúvida.',
+      highlight: false,
+    },
+    {
+      badge: 'Dia 7 · 4h ao vivo',
+      title: 'Imersão Plano 30K',
+      desc: 'No último dia, você recebe o plano completo de posicionamento digital, atração e conversão de clientes high ticket. É a sua virada de chave pra sair do desafio e já ir pra venda.',
+      highlight: true,
+    },
+    {
+      badge: 'Bônus',
+      title: 'Clareza, Coragem e Movimento',
+      desc: 'Esse bônus não está na Hotmart, mas vem junto. O ambiente do desafio muda você por dentro. Você vai sair diferente de como entrou — e isso não tem preço.',
+      highlight: false,
+    },
+  ];
+  return (
+    <section className="section" style={{ background: 'var(--bg)' }}>
+      <div className="container">
+        <div style={{ textAlign: 'center', marginBottom: 60 }}>
+          <div className="tag">Tudo incluso</div>
+          <h2 style={{ fontFamily: 'Inter', fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', fontWeight: 900 }}>
+            O que você recebe no <span style={{ color: 'var(--gold)' }}>Desafio</span>
+          </h2>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          {items.map((item, i) => (
+            <div key={i} style={{ background: item.highlight ? 'linear-gradient(135deg, rgba(212,191,158,.1), rgba(61,190,110,.08))' : 'var(--bg2)', border: `1px solid ${item.highlight ? 'rgba(212,191,158,.35)' : 'var(--border)'}`, borderRadius: 20, padding: '32px' }}>
+              <div style={{ marginBottom: 12 }}>
+                <span style={{ background: item.highlight ? 'var(--green)' : 'rgba(212,191,158,.12)', color: item.highlight ? '#fff' : 'var(--gold)', fontFamily: 'Inter', fontWeight: 700, fontSize: '.72rem', letterSpacing: '.1em', textTransform: 'uppercase', padding: '4px 14px', borderRadius: 999, border: item.highlight ? 'none' : '1px solid var(--border)' }}>{item.badge}</span>
+              </div>
+              <h3 style={{ fontFamily: 'Inter', fontWeight: 800, fontSize: '1.3rem', marginBottom: 10, color: 'var(--white)' }}>{item.title}</h3>
+              <p style={{ color: 'var(--muted)', lineHeight: 1.8, fontSize: '1rem' }}>{item.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── Who it's for ─── */
+function ForWho() {
+  const items = [
+    'Você já tem um conhecimento valioso e quer cobrar alto por ele.',
+    'Precisa sair do zero agora — sem mais enrolação.',
+    'Ama atalhos que funcionam e odeiam processos complicados.',
+    'Quer vender sem precisar mendigar cliente ou dar desconto.',
+    'Não tem coragem de lançar algo que não seja f*da.',
+  ];
+  return (
+    <section className="section" style={{ background: 'var(--bg2)', textAlign: 'center' }}>
+      <div className="container">
+        <div className="tag">Para quem é</div>
+        <h2 style={{ fontFamily: 'Inter', fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', fontWeight: 900, marginBottom: 48 }}>
+          O Desafio é pra você que:
+        </h2>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 680, margin: '0 auto' }}>
+          {items.map((item, i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 16, background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 14, padding: '18px 24px', textAlign: 'left' }}>
+              <span style={{ color: 'var(--green)', fontFamily: 'Inter', fontWeight: 900, fontSize: '1.2rem', flexShrink: 0 }}>✓</span>
+              <span style={{ fontSize: '1rem', lineHeight: 1.6 }}>{item}</span>
+            </div>
+          ))}
+        </div>
+        <div style={{ marginTop: 64 }}>
+          <a href={CTA_LINK} className="btn-green lg">SIM, EU ME IDENTIFICO — QUERO ENTRAR</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── Pricing ─── */
+function Pricing() {
+  const recap = [
+    'Área de membros com conteúdo de aquecimento (acesso imediato)',
+    'Desafio de 7 dias com aulas ao vivo, tarefas e ferramentas práticas',
+    'Imersão Plano 30K ao vivo no encerramento',
+    'Acesso aos replays na Hotmart',
+    'Garantia total de 7 dias após o desafio',
+    'Bônus: clareza, coragem e movimento (incluso)',
+  ];
+  return (
+    <section className="section" style={{ background: 'var(--bg)' }}>
+      <div className="container" style={{ textAlign: 'center' }}>
+        <div className="tag">Investimento</div>
+        <h2 style={{ fontFamily: 'Inter', fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', fontWeight: 900, marginBottom: 32 }}>
+          Tudo isso por
+        </h2>
+        <img src="uploads/mockup entregaveis .png" alt="Entregáveis do Desafio" className="reveal-scale" style={{ width: '100%', maxWidth: 780, margin: '0 auto 40px', display: 'block' }} />
+        <div className="reveal-scale" style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 28, padding: '48px 40px', maxWidth: 580, margin: '0 auto' }}>
+          <div style={{ marginBottom: 32 }}>
+            {recap.map((r, i) => (
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', marginBottom: 14 }}>
+                <span style={{ color: 'var(--green)', fontSize: '1rem', flexShrink: 0 }}>✓</span>
+                <span style={{ color: 'var(--muted)', fontSize: '.95rem' }}>{r}</span>
+              </div>
+            ))}
+          </div>
+          <div style={{ borderTop: '1px solid var(--border)', paddingTop: 32 }}>
+            <p style={{ color: 'var(--muted)', fontSize: '.9rem', marginBottom: 8 }}>Por apenas:</p>
+            <div style={{ fontFamily: 'Inter', fontWeight: 900, fontSize: 'clamp(2.5rem, 6vw, 4rem)', color: 'var(--green)', lineHeight: 1 }}>
+              12x R$9,45
+            </div>
+            <p style={{ color: 'var(--gold)', fontFamily: 'Inter', fontWeight: 700, fontSize: '1.1rem', margin: '8px 0 32px' }}>
+              ou R$97,00 à vista
+            </p>
+            <a href={CTA_LINK} className="btn-green lg" style={{ display: 'block', textAlign: 'center' }}>
+              GARANTIR MINHA VAGA AGORA
+            </a>
+            <p style={{ color: 'var(--muted)', fontSize: '.8rem', marginTop: 16, lineHeight: 1.7 }}>
+              Pagamento seguro via Hotmart · Cartão de crédito ou Pix<br/>
+              🔒 Garantia de 7 dias após o Desafio — ou 100% do valor de volta
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── After purchase ─── */
+function AfterPurchase() {
+  const steps = [
+    { n: '1', title: 'Confira seu e-mail', desc: 'Assim que o pagamento for confirmado, você recebe o acesso na sua caixa de entrada.' },
+    { n: '2', title: 'Entre na plataforma', desc: 'Acesse a Hotmart e comece imediatamente o conteúdo de aquecimento.' },
+    { n: '3', title: 'Participe do Desafio', desc: 'De 29/04 a 05/05, apareça todos os dias. Em 7 dias, sua mentoria está pronta pra vender.' },
+  ];
+  return (
+    <section className="section" style={{ background: 'var(--bg2)' }}>
+      <div className="container">
+        <div style={{ textAlign: 'center', marginBottom: 56 }}>
+          <div className="tag">Após a compra</div>
+          <h2 style={{ fontFamily: 'Inter', fontSize: 'clamp(1.6rem, 3.5vw, 2.4rem)', fontWeight: 900 }}>
+            O que acontece <span style={{ color: 'var(--gold)' }}>a seguir</span>
+          </h2>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 24 }}>
+          {steps.map((s, i) => (
+            <div key={i} style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 20, padding: '32px 24px', textAlign: 'center' }}>
+              <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'var(--green)', color: '#fff', fontFamily: 'Inter', fontWeight: 900, fontSize: '1.4rem', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>{s.n}</div>
+              <h4 style={{ fontFamily: 'Inter', fontWeight: 800, fontSize: '1.05rem', marginBottom: 10 }}>{s.title}</h4>
+              <p style={{ color: 'var(--muted)', fontSize: '.95rem', lineHeight: 1.7 }}>{s.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── About ─── */
+function About() {
+  return (
+    <section className="section" style={{ background: 'var(--bg)', borderTop: '1px solid var(--border)' }}>
+      <div className="container">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 60, alignItems: 'center' }}>
+          <div className="reveal-left" style={{ borderRadius: 24, overflow: 'hidden', aspectRatio: '4/5' }}>
+            <img src="uploads/fotos dos mentores .png" alt="Marcus Dutra e Myca Borges" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center', display: 'block' }} />
+          </div>
+          <div>
+            <div className="tag">Os mentores</div>
+            <h2 style={{ fontFamily: 'Inter', fontSize: 'clamp(1.6rem, 3.5vw, 2.4rem)', fontWeight: 900, marginBottom: 20 }}>
+              Marcus Dutra e <span style={{ color: 'var(--gold)' }}>Myca Borges</span>
+            </h2>
+            <p style={{ color: 'var(--muted)', lineHeight: 1.9, marginBottom: 16, fontSize: '1rem' }}>
+              Casados, pais de 4 filhos e criadores do Desafio Mentoria em 7 Dias. Eles construíram um negócio digital do zero, ajudando centenas de especialistas a transformarem seus conhecimentos em mentorias high ticket.
+            </p>
+            <p style={{ color: 'var(--muted)', lineHeight: 1.9, fontSize: '1rem' }}>
+              Não ensinam teoria. Ensinam o que eles mesmos fizeram — e continuam fazendo. O Desafio é o método que funcionou pra eles e pra todos os alunos que já passaram por aqui.
+            </p>
+            <div style={{ marginTop: 32 }}>
+              <a href={CTA_LINK} className="btn-green">APRENDER COM ELES</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── FAQ ─── */
+function FAQ() {
+  const faqs = [
+    { q: 'Qual é a forma de pagamento?', a: 'Pix ou cartão de crédito (à vista e parcelado), processado com segurança via Hotmart.' },
+    { q: 'Que tipo de mentoria vou aprender a criar?', a: 'Mentorias individuais e em grupo. Os mesmos conceitos também se aplicam a consultorias, serviços e atendimentos.' },
+    { q: 'Preciso ter muita experiência?', a: 'Não. Se você tem um conhecimento que transforma a vida de alguém, você já tem tudo que precisa. O Desafio te ensina a estruturar e vender isso.' },
+    { q: 'Quanto tempo por dia preciso dedicar?', a: 'As aulas ao vivo têm de 30 a 60 minutos. As tarefas variam de 15 min a 2h — e podem ser feitas no seu tempo, inclusive após o desafio.' },
+    { q: 'E se eu não puder assistir ao vivo?', a: 'Sem problema. Todas as aulas ficam gravadas na sua área de membros na Hotmart, disponíveis para rever quando quiser.' },
+    { q: 'Tem garantia?', a: 'Total. Você tem 7 dias após o encerramento do Desafio para pedir reembolso. Pode participar de tudo e, se não curtir, devolvemos 100% do valor.' },
+    { q: 'Fiquei com dúvida. Como falo com vocês?', a: 'Manda mensagem no WhatsApp: (11) 5192-2074. Estamos prontos pra te ajudar.' },
+  ];
+  const [open, setOpen] = useState(null);
+  return (
+    <section className="section" style={{ background: 'var(--bg2)' }}>
+      <div className="container">
+        <div style={{ textAlign: 'center', marginBottom: 56 }}>
+          <div className="tag">Dúvidas frequentes</div>
+          <h2 style={{ fontFamily: 'Inter', fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', fontWeight: 900 }}>
+            Perguntas <span style={{ color: 'var(--gold)' }}>frequentes</span>
+          </h2>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {faqs.map((f, i) => (
+            <div key={i} style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 16, overflow: 'hidden' }}>
+              <button onClick={() => setOpen(open === i ? null : i)} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 24px', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--white)', textAlign: 'left', gap: 16 }}>
+                <span style={{ fontFamily: 'Inter', fontWeight: 700, fontSize: '1rem' }}>{f.q}</span>
+                <span style={{ color: 'var(--gold)', fontSize: '1.4rem', flexShrink: 0, transition: 'transform .25s', transform: open === i ? 'rotate(45deg)' : 'none' }}>+</span>
+              </button>
+              {open === i && (
+                <div style={{ padding: '0 24px 20px', color: 'var(--muted)', lineHeight: 1.8, fontSize: '.95rem' }}>{f.a}</div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── Final CTA ─── */
+function FinalCTA() {
+  return (
+    <section className="section" style={{ background: 'var(--bg)', textAlign: 'center', borderTop: '1px solid var(--border)' }}>
+      <div className="container">
+        <img src="uploads/Group 1707478395.png" alt="Desafio Mentoria em 7 Dias" style={{ width: '100%', maxWidth: 340, margin: '0 auto 40px', display: 'block', opacity: .9 }} />
+        <h2 style={{ fontFamily: 'Inter', fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', fontWeight: 900, marginBottom: 20 }}>
+          Comece hoje.<br />
+          <span style={{ color: 'var(--gold)' }}>Crie sua mentoria.</span><br />
+          <span style={{ color: 'var(--green)' }}>Venda sem enrolar.</span>
+        </h2>
+        <p style={{ color: 'var(--muted)', fontSize: '1.05rem', maxWidth: 520, margin: '0 auto 48px', lineHeight: 1.8 }}>
+          Daqui 7 dias você pode estar vendendo sua primeira mentoria high ticket — ou exatamente onde está hoje. A escolha é sua.
+        </p>
+        <a href={CTA_LINK} className="btn-green lg">QUERO COMEÇAR AGORA — R$97</a>
+        <p style={{ marginTop: 16, color: 'var(--muted)', fontSize: '.85rem' }}>
+          12x de R$9,45 · Garantia de 7 dias · Acesso imediato
+        </p>
+        <p style={{ marginTop: 48, color: 'var(--muted)', fontSize: '.8rem' }}>
+          Copyright © 2026 MMBD Negócios Digitais – Todos os direitos reservados.<br />
+          Dúvidas? <a href="https://wa.me/551151922074" style={{ color: 'var(--gold)', textDecoration: 'none' }}>WhatsApp (11) 5192-2074</a>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+
+/* ─── Testimonials ─── */
+function Testimonials() {
+  const imgs = [
+    { src: 'uploads/imgi_5_Frame-1707478545.avif', alt: 'Ludmilla vendeu mentoria de R$6.000' },
+    { src: 'uploads/imgi_6_Frame-1707478549.avif', alt: 'Thiago vendeu 5 dígitos com 400 seguidores' },
+    { src: 'uploads/imgi_7_Frame-1707478546.avif', alt: 'Sara fechou contrato de R$120.000' },
+    { src: 'uploads/imgi_8_Frame-1707478550.avif', alt: 'Constance fechou 3ª mentoria com 75 seguidores' },
+    { src: 'uploads/imgi_9_Frame-1707478547.avif', alt: 'Marília vendeu mentoria de R$10.000' },
+    { src: 'uploads/imgi_10_Frame-1707478548.avif', alt: 'Ela fechou R$10.000 na primeira call' },
+  ];
+  return (
+    <section className="section" style={{ background: 'var(--bg2)' }}>
+      <div className="container-wide">
+        <div style={{ textAlign: 'center', marginBottom: 56 }}>
+          <div className="tag">Resultados reais</div>
+          <h2 style={{ fontFamily: 'Inter', fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', fontWeight: 900 }}>
+            Olha o que pode acontecer quando<br /><span style={{ color: 'var(--gold)' }}>você colocar sua mentoria no ar:</span>
+          </h2>
+        </div>
+        <div style={{ columns: '2 300px', gap: 20 }}>
+          {imgs.map((img, i) => (
+            <div key={i} className="reveal" style={{ breakInside: 'avoid', marginBottom: 20, borderRadius: 20, overflow: 'hidden', border: '1px solid var(--border)' }}>
+              <img src={img.src} alt={img.alt} style={{ width: '100%', display: 'block' }} />
+            </div>
+          ))}
+        </div>
+        <div style={{ textAlign: 'center', marginTop: 48 }}>
+          <a href="https://pay.hotmart.com/U97817185C" className="btn-green lg">QUERO ESSES RESULTADOS TAMBÉM</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
+/* ─── Floating CTA ─── */
+function FloatingCTA() {
+  const [visible, setVisible] = React.useState(false);
+  React.useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > 400);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return (
+    <div style={{
+      position: 'fixed', bottom: 28, right: 28, zIndex: 999,
+      transform: visible ? 'translateY(0)' : 'translateY(120px)',
+      opacity: visible ? 1 : 0,
+      transition: 'transform .45s cubic-bezier(.22,1,.36,1), opacity .35s ease',
+      pointerEvents: visible ? 'auto' : 'none',
+    }}>
+      <a href="https://pay.hotmart.com/U97817185C" style={{
+        display: 'flex', flexDirection: 'column', alignItems: 'center',
+        background: 'rgba(16, 10, 6, 0.55)',
+        backdropFilter: 'blur(18px)',
+        WebkitBackdropFilter: 'blur(18px)',
+        border: '1px solid rgba(212,191,158,0.25)',
+        borderRadius: 20, padding: '14px 22px', textDecoration: 'none',
+        boxShadow: '0 8px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(99,247,163,.15)',
+        gap: 6, minWidth: 200,
+      }}>
+        <span style={{ color: 'var(--muted)', fontFamily: 'Inter', fontSize: '.7rem', fontWeight: 600, letterSpacing: '.1em', textTransform: 'uppercase' }}>Garanta sua vaga</span>
+        <span style={{ color: 'var(--white)', fontFamily: 'Inter', fontWeight: 900, fontSize: '1.1rem', lineHeight: 1 }}>12x de R$9,45</span>
+        <span style={{ color: 'var(--gold)', fontFamily: 'Inter', fontWeight: 500, fontSize: '.8rem' }}>ou R$97 à vista</span>
+        <div style={{
+          marginTop: 6, width: '100%', padding: '10px 0', borderRadius: 999,
+          background: 'linear-gradient(135deg, #122218, #63F7A3)',
+          color: '#fff', fontFamily: 'Inter', fontWeight: 800,
+          fontSize: '.8rem', letterSpacing: '.07em', textTransform: 'uppercase',
+          textAlign: 'center',
+        }}>COMPRAR AGORA →</div>
+      </a>
+    </div>
+  );
+}
+
+/* ─── Global scroll observer ─── */
+function ScrollObserver() {
+  useEffect(() => {
+    const els = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .stagger');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    els.forEach(el => obs.observe(el));
+    return () => obs.disconnect();
+  }, []);
+  return null;
+}
+
+/* ─── Tweaks Panel ─── */
+function TweaksPanel({ tweaks, setTweaks, visible }) {
+  if (!visible) return null;
+  return (
+    <div style={{ position: 'fixed', bottom: 24, right: 24, background: '#1A1612', border: '1px solid rgba(212,191,158,.3)', borderRadius: 16, padding: 24, width: 280, zIndex: 1000, boxShadow: '0 8px 40px rgba(0,0,0,.6)', fontFamily: 'Inter' }}>
+      <h4 style={{ color: 'var(--gold)', fontWeight: 700, fontSize: '.9rem', marginBottom: 20, letterSpacing: '.08em', textTransform: 'uppercase' }}>Tweaks</h4>
+      <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, color: 'var(--white)', fontSize: '.85rem' }}>
+        Barra de urgência
+        <input type="checkbox" checked={tweaks.showUrgencyBar} onChange={e => setTweaks(t => ({ ...t, showUrgencyBar: e.target.checked }))} style={{ accentColor: 'var(--green)', width: 18, height: 18 }} />
+      </label>
+      <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, color: 'var(--white)', fontSize: '.85rem' }}>
+        Destaque no preço
+        <input type="checkbox" checked={tweaks.priceHighlight} onChange={e => setTweaks(t => ({ ...t, priceHighlight: e.target.checked }))} style={{ accentColor: 'var(--green)', width: 18, height: 18 }} />
+      </label>
+      <label style={{ display: 'block', color: 'var(--white)', fontSize: '.85rem', marginBottom: 6 }}>Cor do destaque</label>
+      <input type="color" value={tweaks.goldColor} onChange={e => setTweaks(t => ({ ...t, goldColor: e.target.value }))} style={{ width: '100%', height: 36, borderRadius: 8, border: 'none', background: 'transparent', cursor: 'pointer', marginBottom: 16 }} />
+      <label style={{ display: 'block', color: 'var(--white)', fontSize: '.85rem', marginBottom: 6 }}>Cor dos botões</label>
+      <input type="color" value={tweaks.greenColor} onChange={e => setTweaks(t => ({ ...t, greenColor: e.target.value }))} style={{ width: '100%', height: 36, borderRadius: 8, border: 'none', background: 'transparent', cursor: 'pointer' }} />
+    </div>
+  );
+}
+
+/* ─── App ─── */
+function App() {
+  const [tweaks, setTweaks] = useState(TWEAK_DEFAULTS);
+  const [tweaksVisible, setTweaksVisible] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--gold', tweaks.goldColor);
+    document.documentElement.style.setProperty('--green', tweaks.greenColor);
+    document.documentElement.style.setProperty('--green-dark', tweaks.greenColor);
+  }, [tweaks]);
+
+  useEffect(() => {
+    window.addEventListener('message', e => {
+      if (e.data?.type === '__activate_edit_mode') setTweaksVisible(true);
+      if (e.data?.type === '__deactivate_edit_mode') setTweaksVisible(false);
+    });
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+  }, []);
+
+  const handleTweaks = (updater) => {
+    setTweaks(prev => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      window.parent.postMessage({ type: '__edit_mode_set_keys', edits: next }, '*');
+      return next;
+    });
+  };
+
+  return (
+    <>
+      <ScrollObserver />
+      <UrgencyBar show={tweaks.showUrgencyBar} />
+      <Hero />
+      <ProofStrip />
+      <Testimonials />
+      <Pain />
+      <Solution />
+      <HowItWorks />
+      <WhatYouGet />
+      <Included />
+      <ForWho />
+      <Pricing />
+      <AfterPurchase />
+      <About />
+      <FAQ />
+      <FinalCTA />
+      <FloatingCTA />
+      <TweaksPanel tweaks={tweaks} setTweaks={handleTweaks} visible={tweaksVisible} />
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
